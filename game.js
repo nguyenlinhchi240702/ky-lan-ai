@@ -1,71 +1,72 @@
 // Kỳ Lân AI — luật chơi (thuần logic, không đụng giao diện hay mạng)
 (function (root) {
-  const START_MONEY = 1500, PASS_START = 200, JAIL_FEE = 50, TAX = 100;
-  const MULT = [1, 4, 10, 20]; // hệ số thuê theo phiên bản v1..v3
+  const START_MONEY = 2000, PASS_START = 200, JAIL_FEE = 50, TAX = 100;
+  const MULT = [1, 4, 12, 30]; // hệ số tiền thuê: đất trống, 1 nhà, 2 nhà, khách sạn
   const GROUPS = [
-    { name: 'Chatbot', color: '#ff7a59' },
-    { name: 'Dịch máy', color: '#ffb400' },
-    { name: 'Thị giác máy', color: '#35c46a' },
-    { name: 'Giọng nói', color: '#14b8c4' },
-    { name: 'Robot', color: '#3b82f6' },
-    { name: 'Xe tự lái', color: '#8b5cf6' },
-    { name: 'Điện toán đám mây', color: '#e11d74' },
-    { name: 'Chip AI', color: '#b91c1c' },
+    { name: 'Miền núi phía Bắc', color: '#8d6e63' },
+    { name: 'Bắc Trung Bộ', color: '#7cb342' },
+    { name: 'Duyên hải miền Trung', color: '#00acc1' },
+    { name: 'Tây Nguyên', color: '#f4511e' },
+    { name: 'Đồng bằng sông Cửu Long', color: '#43a047' },
+    { name: 'Thành phố biển', color: '#1e88e5' },
+    { name: 'Đô thị lớn', color: '#8e24aa' },
+    { name: 'Hai thành phố lớn nhất', color: '#e53935' },
   ];
   const P = (g, name, short, extra) => {
     const price = 60 + g * 40 + (extra ? 20 : 0);
-    return { type: 'prop', g, name, short, price, rent: Math.round(price * 0.12), up: 50 + g * 20 };
+    return { type: 'prop', g, name, short: short || name, price, rent: Math.round(price * 0.15), up: 50 + g * 20 };
   };
   const BOARD = [
-    { type: 'start', name: 'Khởi nghiệp', short: 'Khởi nghiệp' },
-    P(0, 'Trợ lý Mèo Mun', 'Mèo Mun'),
-    P(0, 'ChatBot Phở', 'Phở Bot', 1),
-    { type: 'chance', name: 'Cơ hội gọi vốn', short: 'Gọi vốn' },
-    P(1, 'Dịch Nhanh', 'Dịch Nhanh'),
-    P(1, 'Ba Miền Lingo', 'Lingo', 1),
-    { type: 'jail', name: 'Kẹt bug', short: 'Kẹt bug' },
-    P(2, 'Mắt Thần', 'Mắt Thần'),
-    { type: 'tax', name: 'Hóa đơn GPU', short: 'Hóa đơn GPU' },
-    P(2, 'Soi Lá Lúa', 'Soi Lúa', 1),
-    P(3, 'Giọng Vàng', 'Giọng Vàng'),
-    P(3, 'Nghe Hiểu Ba Miền', 'Nghe Hiểu', 1),
-    { type: 'park', name: 'Hackathon', short: 'Hacka\u00adthon' },
-    P(4, 'RoboBếp', 'Robo Bếp'),
-    { type: 'risk', name: 'Sự cố hệ thống', short: 'Sự cố' },
-    P(4, 'Robot Giao Hàng', 'Giao Hàng', 1),
-    P(5, 'Xe Ôm Tự Lái', 'Xe Ôm AI'),
-    P(5, 'Buýt Thông Minh', 'Buýt AI', 1),
-    { type: 'gojail', name: 'Sập server', short: 'Sập server' },
-    P(6, 'Mây Hạ Long', 'Mây HL'),
-    P(6, 'Mây Sài Gòn', 'Mây SG', 1),
-    { type: 'chance', name: 'Cơ hội gọi vốn', short: 'Gọi vốn' },
-    P(7, 'Chip Lạc Hồng', 'Chip LH'),
-    P(7, 'Siêu Chip Rồng', 'Chip Rồng', 1),
+    { type: 'start', name: 'Xuất phát', short: 'Xuất phát' },
+    P(0, 'Cao Bằng'),
+    P(0, 'Lào Cai', 0, 1),
+    { type: 'chance', name: 'Cơ hội', short: 'Cơ hội' },
+    P(1, 'Thanh Hóa'),
+    P(1, 'Nghệ An', 0, 1),
+    { type: 'jail', name: 'Kẹt xe', short: 'Kẹt xe' },
+    P(2, 'Quảng Trị'),
+    { type: 'tax', name: 'Đóng thuế', short: 'Thuế' },
+    P(2, 'Huế', 0, 1),
+    P(3, 'Gia Lai'),
+    P(3, 'Lâm Đồng', 0, 1),
+    { type: 'park', name: 'Lễ hội', short: 'Lễ hội' },
+    P(4, 'Cà Mau'),
+    { type: 'risk', name: 'Bất ngờ', short: 'Bất ngờ' },
+    P(4, 'Cần Thơ', 0, 1),
+    P(5, 'Khánh Hòa'),
+    P(5, 'Quảng Ninh', 0, 1),
+    { type: 'air', name: 'Sân bay', short: 'Sân bay' },
+    P(6, 'Hải Phòng'),
+    P(6, 'Đà Nẵng', 0, 1),
+    { type: 'chance', name: 'Cơ hội', short: 'Cơ hội' },
+    P(7, 'Hà Nội'),
+    P(7, 'TP. Hồ Chí Minh', 'TP.HCM', 1),
   ];
   const N = BOARD.length;
-  const COLORS = ['#ff7a59', '#2f80ff', '#22b35e', '#c026d3'];
+  const COLORS = ['#ff6d3a', '#2f7bff', '#1fae5b', '#c12fd6'];
+  const LEVELS = ['Đất trống', '1 nhà', '2 nhà', 'Khách sạn'];
 
   const CHANCE = [
-    { t: 'Quỹ đầu tư rót vốn vòng hạt giống: nhận 200.', money: 200 },
-    { t: 'Video demo sản phẩm lên xu hướng: nhận 100.', money: 100 },
-    { t: 'Thắng giải nhất cuộc thi AI: nhận 150.', money: 150 },
-    { t: 'Doanh nghiệp lớn ký hợp đồng thử nghiệm: nhận 120.', money: 120 },
-    { t: 'Mỗi người chơi trả bạn 30 phí tư vấn AI.', each: 30 },
-    { t: 'Bay thẳng về Khởi nghiệp, nhận 200.', moveTo: 0 },
-    { t: 'Đi tới Siêu Chip Rồng.', moveTo: 23 },
-    { t: 'Đi tới Mắt Thần.', moveTo: 7 },
-    { t: 'Tiến thêm 3 ô.', steps: 3 },
-    { t: 'Thẻ miễn kẹt bug: lần sau vào Kẹt bug được ra ngay.', free: 1 },
+    { t: 'Trúng vé số: nhận 200.', money: 200 },
+    { t: 'Được thưởng Tết: nhận 100.', money: 100 },
+    { t: 'Bán đặc sản online đắt hàng: nhận 150.', money: 150 },
+    { t: 'Cho thuê homestay kín phòng: nhận 120.', money: 120 },
+    { t: 'Mỗi người lì xì cho bạn 30.', each: 30 },
+    { t: 'Về thẳng Xuất phát, nhận 200.', moveTo: 0 },
+    { t: 'Đi chơi Hà Nội.', moveTo: 22 },
+    { t: 'Đi tắm biển Đà Nẵng.', moveTo: 20 },
+    { t: 'Đi tiếp 3 ô.', steps: 3 },
+    { t: 'Thẻ thông đường: lần sau vào Kẹt xe được đi ngay.', free: 1 },
   ];
   const RISK = [
-    { t: 'Lộ dữ liệu khách hàng: nộp phạt 100 vào quỹ Hackathon.', money: -100 },
-    { t: 'Mô hình bị ảo giác, phải bồi thường 60.', money: -60 },
-    { t: 'Giá GPU tăng vọt: trả 25 cho mỗi bản nâng cấp bạn có.', perLvl: 25 },
-    { t: 'Đẩy code lên lúc 5 giờ chiều thứ Sáu: vào thẳng Kẹt bug.', jail: 1 },
-    { t: 'Lùi 3 ô để sửa lỗi.', steps: -3 },
-    { t: 'Tuyển được kỹ sư giỏi giá hời: nhận 50.', money: 50 },
-    { t: 'Mất điện trung tâm dữ liệu: trả mỗi người chơi 20.', each: -20 },
-    { t: 'Hoàn thuế nghiên cứu khoa học: nhận 80.', money: 80 },
+    { t: 'Vượt đèn đỏ: nộp phạt 100 vào quỹ Lễ hội.', money: -100 },
+    { t: 'Tiền điện tháng này tăng vọt: trả 60.', money: -60 },
+    { t: 'Bão về, sửa nhà: trả 25 cho mỗi căn nhà bạn có.', perLvl: 25 },
+    { t: 'Đi ngược chiều bị giữ xe: vào thẳng Kẹt xe.', jail: 1 },
+    { t: 'Quên ví ở quán, quay lại 3 ô.', steps: -3 },
+    { t: 'Nhặt được ví trả lại người mất, được thưởng 50.', money: 50 },
+    { t: 'Mời cả nhóm ăn phở: trả mỗi người 20.', each: -20 },
+    { t: 'Được hoàn thuế: nhận 80.', money: 80 },
   ];
 
   const clone = (s) => JSON.parse(JSON.stringify(s));
@@ -80,8 +81,8 @@
   function rentOf(s, i) {
     const b = BOARD[i], pr = s.props[i];
     if (!pr) return 0;
-    if (pr.lvl > 0) return b.rent * MULT[pr.lvl];
-    return fullGroup(s, pr.owner, b.g) ? b.rent * 2 : b.rent;
+    const r = b.rent * MULT[pr.lvl];
+    return fullGroup(s, pr.owner, b.g) ? r * 2 : r;
   }
   function worth(s, p) {
     return p.money + owned(s, p.id).reduce((a, i) => a + BOARD[i].price + s.props[i].lvl * BOARD[i].up, 0);
@@ -89,15 +90,16 @@
 
   function newRoom(code, hostId, hostName) {
     const s = { v: 1, code, host: hostId, status: 'lobby', maxRounds: 20, players: [], props: {}, turn: 0,
-      phase: 'roll', round: 1, dice: [1, 1], pot: 0, log: [], card: null, winner: null, move: null };
+      phase: 'roll', round: 1, dice: [1, 1], pot: 0, log: [], card: null, winner: null, move: null, ev: null };
     addPlayer(s, hostId, hostName);
     log(s, 'Phòng ' + code + ' đã mở.');
     return s;
   }
   function addPlayer(s, id, name) {
     if (s.status !== 'lobby' || s.players.length >= 4 || s.players.some((p) => p.id === id)) return false;
-    const used = s.players.map((p) => p.color);
-    s.players.push({ id, name: String(name || 'Người chơi').slice(0, 16), color: COLORS.find((c) => !used.includes(c)),
+    const used = s.players.map((p) => p.ch);
+    const ch = [0, 1, 2, 3].find((c) => !used.includes(c));
+    s.players.push({ id, name: String(name || 'Người chơi').slice(0, 16), ch, color: COLORS[ch],
       money: START_MONEY, pos: 0, jail: 0, free: 0, out: false });
     return true;
   }
@@ -109,11 +111,14 @@
   function start(s) {
     if (s.status !== 'lobby' || s.players.length < 2) return false;
     s.status = 'play'; s.turn = 0; s.phase = 'roll';
-    log(s, 'Bắt đầu! Mỗi người có ' + fmt(START_MONEY) + ' triệu vốn khởi nghiệp.');
+    log(s, 'Bắt đầu! Mỗi người có ' + fmt(START_MONEY) + ' triệu.');
     return true;
   }
+  // Sự kiện mới nhất để mọi máy hiện thông báo lớn
+  function event(s, kind, text, who, amount) {
+    s.ev = { kind, text, who, amount: amount || 0, seq: (s.ev ? s.ev.seq : 0) + 1 };
+  }
 
-  // Trả tiền; tự bán bớt tài sản nếu thiếu; phá sản nếu vẫn thiếu
   function pay(s, p, amount, to) {
     if (amount <= 0) return;
     if (p.money < amount) liquidate(s, p, amount);
@@ -126,17 +131,18 @@
     const mine = owned(s, p.id).sort((a, b) => BOARD[a].price - BOARD[b].price);
     for (const i of mine) while (p.money < need && s.props[i].lvl > 0) {
       s.props[i].lvl--; p.money += Math.floor(BOARD[i].up / 2);
-      log(s, p.name + ' bán bớt 1 bản nâng cấp của ' + BOARD[i].name + '.');
+      log(s, p.name + ' bán bớt 1 căn nhà ở ' + BOARD[i].name + '.');
     }
     for (const i of mine) if (p.money < need && s.props[i]) {
       delete s.props[i]; p.money += Math.floor(BOARD[i].price / 2);
-      log(s, p.name + ' bán ' + BOARD[i].name + ' cho ngân hàng.');
+      log(s, p.name + ' bán đất ' + BOARD[i].name + ' cho ngân hàng.');
     }
   }
   function bankrupt(s, p) {
     p.out = true; p.money = 0;
     for (const i of owned(s, p.id)) delete s.props[i];
     log(s, p.name + ' phá sản và rời cuộc chơi.');
+    event(s, 'bad', p.name + ' phá sản!', p.id);
     checkEnd(s);
   }
   function checkEnd(s) {
@@ -144,7 +150,7 @@
     if (a.length <= 1 || (s.maxRounds && s.round > s.maxRounds)) {
       const best = a.slice().sort((x, y) => worth(s, y) - worth(s, x))[0];
       s.status = 'over'; s.winner = best ? best.id : null;
-      if (best) log(s, best.name + ' trở thành Kỳ Lân AI với tổng tài sản ' + fmt(worth(s, best)) + ' triệu!');
+      if (best) log(s, best.name + ' trở thành tỷ phú với tổng tài sản ' + fmt(worth(s, best)) + ' triệu!');
       return true;
     }
     return false;
@@ -153,19 +159,21 @@
   function moveBy(s, p, steps, collect = true) {
     const from = p.pos;
     p.pos = ((p.pos + steps) % N + N) % N;
-    if (collect && steps > 0 && p.pos < from) { p.money += PASS_START; log(s, p.name + ' đi qua Khởi nghiệp, nhận ' + PASS_START + '.'); }
+    if (collect && steps > 0 && p.pos < from) { p.money += PASS_START; log(s, p.name + ' đi qua Xuất phát, nhận ' + PASS_START + '.'); }
     s.move = { id: p.id, from, to: p.pos, steps, seq: (s.move ? s.move.seq : 0) + 1 };
   }
-  function moveTo(s, p, idx) {
+  function moveTo(s, p, idx, fly) {
     const steps = (idx - p.pos + N) % N;
     moveBy(s, p, steps);
+    if (fly) s.move.jump = true;
   }
   function toJail(s, p) {
-    if (p.free) { p.free = 0; log(s, p.name + ' dùng thẻ miễn kẹt bug, thoát nạn.'); return; }
+    if (p.free) { p.free = 0; log(s, p.name + ' dùng thẻ thông đường, không bị kẹt.'); return; }
     const from = p.pos;
     p.pos = 6; p.jail = 1;
     s.move = { id: p.id, from, to: 6, steps: 0, jump: true, seq: (s.move ? s.move.seq : 0) + 1 };
-    log(s, p.name + ' bị kẹt bug!');
+    log(s, p.name + ' bị kẹt xe!');
+    event(s, 'bad', p.name + ' bị kẹt xe!', p.id);
   }
 
   function land(s, rand, depth = 0) {
@@ -174,25 +182,29 @@
     if (b.type === 'prop') {
       const pr = s.props[p.pos];
       if (!pr) { s.phase = 'buy'; return; }
-      if (pr.owner !== p.id) {
-        const owner = s.players.find((x) => x.id === pr.owner);
-        const r = rentOf(s, p.pos);
-        log(s, p.name + ' dùng dịch vụ ' + b.name + ', trả ' + owner.name + ' ' + fmt(r) + '.');
-        pay(s, p, r, owner);
-      }
+      if (pr.owner === p.id) { if (pr.lvl < 3) s.phase = 'build'; return; }
+      const owner = s.players.find((x) => x.id === pr.owner);
+      const r = rentOf(s, p.pos);
+      log(s, p.name + ' trả ' + owner.name + ' ' + fmt(r) + ' tiền thuê ở ' + b.name + '.');
+      event(s, 'rent', p.name + ' trả ' + fmt(r) + ' tiền thuê cho ' + owner.name, p.id, r);
+      pay(s, p, r, owner);
     } else if (b.type === 'tax') {
-      log(s, p.name + ' trả hóa đơn GPU ' + TAX + ' vào quỹ Hackathon.');
+      log(s, p.name + ' đóng thuế ' + TAX + ' vào quỹ Lễ hội.');
+      event(s, 'bad', p.name + ' đóng thuế ' + TAX, p.id, TAX);
       pay(s, p, TAX, 'pot');
     } else if (b.type === 'park') {
-      if (s.pot > 0) { log(s, p.name + ' thắng Hackathon, nhận quỹ ' + fmt(s.pot) + '!'); p.money += s.pot; s.pot = 0; }
-      else log(s, p.name + ' dự Hackathon, quỹ đang trống.');
-    } else if (b.type === 'gojail') {
-      toJail(s, p);
+      if (s.pot > 0) {
+        log(s, p.name + ' đi Lễ hội, nhận cả quỹ ' + fmt(s.pot) + '!');
+        event(s, 'good', p.name + ' nhận quỹ Lễ hội ' + fmt(s.pot) + '!', p.id, s.pot);
+        p.money += s.pot; s.pot = 0;
+      } else log(s, p.name + ' đi Lễ hội, quỹ đang trống.');
+    } else if (b.type === 'air') {
+      s.phase = 'fly';
     } else if ((b.type === 'chance' || b.type === 'risk') && depth < 3) {
       const deck = b.type === 'chance' ? CHANCE : RISK;
       const c = deck[Math.floor(rand() * deck.length)];
-      s.card = { kind: b.type, t: c.t, seq: (s.card ? s.card.seq : 0) + 1 };
-      log(s, p.name + ' rút thẻ: ' + c.t);
+      s.card = { kind: b.type, t: c.t, who: p.id, seq: (s.card ? s.card.seq : 0) + 1 };
+      log(s, p.name + ' rút thẻ ' + b.name + ': ' + c.t);
       if (c.money > 0) p.money += c.money;
       if (c.money < 0) pay(s, p, -c.money, 'pot');
       if (c.free) p.free = 1;
@@ -212,9 +224,9 @@
     const d = [1 + Math.floor(rand() * 6), 1 + Math.floor(rand() * 6)];
     s.dice = d; s.card = null; s.rollSeq = (s.rollSeq || 0) + 1;
     if (p.jail) {
-      if (d[0] === d[1]) { p.jail = 0; log(s, p.name + ' đổ đôi ' + d[0] + ', sửa xong bug!'); }
-      else if (p.jail >= 2) { p.jail = 0; log(s, p.name + ' trả ' + JAIL_FEE + ' thuê chuyên gia, thoát Kẹt bug.'); pay(s, p, JAIL_FEE, 'pot'); if (p.out) return endTurn(s, true); }
-      else { p.jail++; log(s, p.name + ' đổ ' + d[0] + '+' + d[1] + ', vẫn kẹt bug.'); s.phase = 'end'; return true; }
+      if (d[0] === d[1]) { p.jail = 0; log(s, p.name + ' đổ đôi ' + d[0] + ', thoát kẹt xe!'); }
+      else if (p.jail >= 2) { p.jail = 0; log(s, p.name + ' trả ' + JAIL_FEE + ' để thoát kẹt xe.'); pay(s, p, JAIL_FEE, 'pot'); if (p.out) return endTurn(s, true); }
+      else { p.jail++; log(s, p.name + ' đổ ' + d[0] + ' + ' + d[1] + ', vẫn kẹt xe.'); s.phase = 'end'; return true; }
     }
     log(s, p.name + ' đổ ' + d[0] + ' + ' + d[1] + ' = ' + (d[0] + d[1]) + '.');
     moveBy(s, p, d[0] + d[1]);
@@ -226,45 +238,54 @@
     const p = cur(s);
     if (s.phase !== 'roll' || !p.jail || p.money < JAIL_FEE) return false;
     pay(s, p, JAIL_FEE, 'pot'); p.jail = 0;
-    log(s, p.name + ' trả ' + JAIL_FEE + ' thuê chuyên gia sửa bug.');
+    log(s, p.name + ' trả ' + JAIL_FEE + ' để thoát kẹt xe.');
     return true;
   }
   function buy(s) {
     const p = cur(s), b = BOARD[p.pos];
     if (s.phase !== 'buy' || s.props[p.pos] || p.money < b.price) return false;
     p.money -= b.price; s.props[p.pos] = { owner: p.id, lvl: 0 };
-    log(s, p.name + ' mua ' + b.name + ' giá ' + fmt(b.price) + '.');
-    s.phase = 'end';
+    log(s, p.name + ' mua đất ' + b.name + ' giá ' + fmt(b.price) + '.');
+    event(s, 'buy', p.name + ' mua ' + b.name, p.id, b.price);
+    s.phase = p.money >= b.up ? 'build' : 'end';
     return true;
   }
   function skipBuy(s) {
-    if (s.phase !== 'buy') return false;
-    log(s, cur(s).name + ' bỏ qua ' + BOARD[cur(s).pos].name + '.');
+    if (s.phase !== 'buy' && s.phase !== 'build') return false;
     s.phase = 'end';
     return true;
   }
-  function canUpgrade(s, pid, i) {
-    const b = BOARD[i], pr = s.props[i], p = s.players.find((x) => x.id === pid);
-    return s.status === 'play' && cur(s).id === pid && s.phase !== 'buy' && pr && pr.owner === pid &&
-      pr.lvl < 3 && fullGroup(s, pid, b.g) && p.money >= b.up;
+  function canUpgrade(s, pid) {
+    const p = cur(s), pr = s.props[p.pos];
+    return s.status === 'play' && p.id === pid && s.phase === 'build' && pr && pr.owner === pid && pr.lvl < 3 && p.money >= BOARD[p.pos].up;
   }
-  function upgrade(s, pid, i) {
-    if (!canUpgrade(s, pid, i)) return false;
-    const p = cur(s), b = BOARD[i];
-    p.money -= b.up; s.props[i].lvl++;
-    log(s, p.name + ' nâng ' + b.name + ' lên phiên bản ' + (s.props[i].lvl + 1) + '.0.');
+  function upgrade(s, pid) {
+    if (!canUpgrade(s, pid)) return false;
+    const p = cur(s), b = BOARD[p.pos];
+    p.money -= b.up; s.props[p.pos].lvl++;
+    log(s, p.name + ' xây ' + LEVELS[s.props[p.pos].lvl].toLowerCase() + ' ở ' + b.name + '.');
+    event(s, 'build', p.name + ' xây ' + LEVELS[s.props[p.pos].lvl].toLowerCase() + ' ở ' + b.name, p.id, b.up);
+    s.phase = s.props[p.pos].lvl < 3 && p.money >= b.up ? 'build' : 'end';
+    return true;
+  }
+  function fly(s, idx) {
+    const p = cur(s);
+    if (s.phase !== 'fly' || idx === 18 || idx < 0 || idx >= N) return false;
+    log(s, p.name + ' bay tới ' + BOARD[idx].name + '.');
+    moveTo(s, p, idx, true);
+    land(s, Math.random);
+    if (p.out) endTurn(s, true);
     return true;
   }
   function canSell(s, pid, i) {
     const pr = s.props[i];
-    if (!(s.status === 'play' && cur(s).id === pid && s.phase !== 'buy' && pr && pr.owner === pid)) return false;
-    return pr.lvl > 0 || groupIdx(BOARD[i].g).every((j) => !s.props[j] || s.props[j].lvl === 0);
+    return s.status === 'play' && cur(s).id === pid && s.phase !== 'buy' && !!pr && pr.owner === pid;
   }
   function sell(s, pid, i) {
     if (!canSell(s, pid, i)) return false;
     const p = cur(s), b = BOARD[i], pr = s.props[i];
-    if (pr.lvl > 0) { pr.lvl--; p.money += Math.floor(b.up / 2); log(s, p.name + ' hạ cấp ' + b.name + '.'); }
-    else { delete s.props[i]; p.money += Math.floor(b.price / 2); log(s, p.name + ' bán ' + b.name + ' cho ngân hàng.'); }
+    if (pr.lvl > 0) { pr.lvl--; p.money += Math.floor(b.up / 2); log(s, p.name + ' bán bớt 1 căn nhà ở ' + b.name + '.'); }
+    else { delete s.props[i]; p.money += Math.floor(b.price / 2); log(s, p.name + ' bán đất ' + b.name + ' cho ngân hàng.'); }
     return true;
   }
   function endTurn(s, force) {
@@ -277,20 +298,20 @@
       if (!s.players[t].out) break;
     }
     s.turn = t; s.phase = 'roll'; s.card = null;
-    if (checkEnd(s)) return true;
+    checkEnd(s);
     return true;
   }
-  // Người khác chơi thay khi người đến lượt mất kết nối: đổ, không mua, kết thúc lượt
   function autoTurn(s, rand = Math.random) {
     if (s.status !== 'play') return false;
     const name = cur(s).name;
     if (s.phase === 'roll') roll(s, rand);
-    if (s.status === 'play' && s.phase === 'buy') skipBuy(s);
+    if (s.status === 'play' && s.phase === 'fly') fly(s, 0);
+    if (s.status === 'play' && (s.phase === 'buy' || s.phase === 'build')) skipBuy(s);
     log(s, 'Lượt của ' + name + ' được chơi thay vì mất kết nối.');
     return endTurn(s, true);
   }
 
-  root.KL = { BOARD, GROUPS, N, START_MONEY, JAIL_FEE, MULT, COLORS, clone, fmt, cur, owned, fullGroup, rentOf, worth,
+  root.KL = { BOARD, GROUPS, N, LEVELS, fly, START_MONEY, JAIL_FEE, MULT, COLORS, clone, fmt, cur, owned, fullGroup, rentOf, worth,
     newRoom, addPlayer, removePlayer, start, roll, payJail, buy, skipBuy, upgrade, canUpgrade, sell, canSell, endTurn, autoTurn };
   if (typeof module !== 'undefined') module.exports = root.KL;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,11 +1,11 @@
-// Kỳ Lân AI — giao diện và kết nối nhiều máy qua MQTT công cộng
+// Tỷ Phú Ba Miền — giao diện và kết nối nhiều máy qua MQTT công cộng
 {
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const { BOARD, GROUPS, N } = KL;
   const qs = new URLSearchParams(location.search);
   const BROKERS = qs.get('broker') ? [qs.get('broker')] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
-  const PREFIX = 'kylan-ai-v1/';
+  const PREFIX = 'typhu-3mien-v1/';
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} },
@@ -14,7 +14,7 @@
   if (!me) { me = Math.random().toString(36).slice(2, 10); store.set('kl_id', me); }
 
   let clients = [], room = null, state = null, seen = {}, joinTimer = null, findTimer = null;
-  let shown = {}, animSeq = null, rollSeq = null, cardSeq = null, animating = false, lastMoney = null;
+  let shown = {}, animSeq = null, rollSeq = null, cardSeq = null, evSeq = null, animating = false, popFor = null, endFor = null, spin = 0, iso = store.get('kl_view') !== 'flat';
 
   // ---------- Mạng ----------
   function connect() {
@@ -81,9 +81,9 @@
 
   // ---------- Màn hình ----------
   function show(id) { for (const s of ['home', 'lobby', 'game']) $(s).hidden = s !== id; }
-  function toast(t) {
-    const el = $('toast'); el.textContent = t; el.hidden = false;
-    clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2600);
+  function toast(t, kind) {
+    const el = $('toast'); el.textContent = t; el.className = 'toast ' + (kind || ''); el.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2800);
   }
   function homeMsg(t) { $('homeMsg').textContent = t || ''; }
 
@@ -111,7 +111,7 @@
     if (room && state && state.status === 'lobby') pub('leave', { id: me });
     clearInterval(joinTimer); joinTimer = null;
     if (room) for (const c of clients) c.unsubscribe(PREFIX + room + '/#');
-    room = null; state = null; shown = {}; animSeq = rollSeq = cardSeq = null; lastMoney = null;
+    room = null; state = null; shown = {}; animSeq = rollSeq = cardSeq = evSeq = null; popFor = endFor = null; $('pop').hidden = true;
     store.set('kl_room', null);
     if (!keepMsg) homeMsg('');
     $('over').hidden = true; $('sheet').hidden = true;
@@ -154,8 +154,8 @@
 
   const inviteLink = () => location.origin + location.pathname + '?p=' + room + (qs.get('broker') ? '&broker=' + encodeURIComponent(qs.get('broker')) : '');
   $('share').addEventListener('click', async () => {
-    const text = 'Vào chơi Kỳ Lân AI với mình! Mã phòng: ' + room;
-    if (navigator.share) { try { await navigator.share({ title: 'Kỳ Lân AI', text, url: inviteLink() }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const text = 'Vào chơi Tỷ Phú Ba Miền với mình! Mã phòng: ' + room;
+    if (navigator.share) { try { await navigator.share({ title: 'Tỷ Phú Ba Miền', text, url: inviteLink() }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     copyLink();
   });
   async function copyLink() {
@@ -164,6 +164,49 @@
   $('copy').addEventListener('click', copyLink);
   $('rounds').addEventListener('change', () => act((s) => { s.maxRounds = Number($('rounds').value); }));
   $('startBtn').addEventListener('click', () => act((s) => KL.start(s)));
+  // ---------- Nhân vật, nhà, xúc xắc (vẽ bằng SVG) ----------
+  const SKIN = '#ffd6b0', HAIR = '#2b2118';
+  function charSVG(ch, color, crop) {
+    const hats = [
+      '<polygon points="7,13 33,13 20,1" fill="#f3d27a" stroke="#b8902e" stroke-width="1"/><line x1="11" y1="13" x2="20" y2="2" stroke="#d9b354"/>',
+      '<path d="M12 12 Q20 3 28 12 Z" fill="#14213d"/><rect x="24" y="10" width="9" height="3" rx="1.5" fill="#14213d"/>',
+      '<path d="M11 15 Q11 5 20 5 Q29 5 29 15 L30 27 L10 27 Z" fill="' + HAIR + '"/><circle cx="20" cy="4" r="3.5" fill="' + HAIR + '"/>',
+      '<path d="M12 13 Q13 5 20 6 Q27 5 28 13 Q24 9 20 10 Q15 9 12 13 Z" fill="' + HAIR + '"/><circle cx="16.5" cy="16" r="2.8" fill="none" stroke="#14213d" stroke-width="1.2"/><circle cx="23.5" cy="16" r="2.8" fill="none" stroke="#14213d" stroke-width="1.2"/><line x1="19.3" y1="16" x2="20.7" y2="16" stroke="#14213d" stroke-width="1.2"/>',
+    ];
+    const back = ch === 2 ? hats[2] : '';
+    const front = ch === 2 ? '' : hats[ch];
+    return '<svg viewBox="' + (crop ? '7 0 26 26' : '0 0 40 50') + '" xmlns="http://www.w3.org/2000/svg">' +
+      '<ellipse cx="20" cy="47" rx="9" ry="2.5" fill="#0003"/>' +
+      '<rect class="lg1" x="15" y="35" width="4.5" height="11" rx="2" fill="#2d3a55"/><rect class="lg2" x="20.5" y="35" width="4.5" height="11" rx="2" fill="#2d3a55"/>' +
+      '<g class="am"><rect x="9" y="23" width="4" height="11" rx="2" fill="' + color + '"/><rect x="27" y="23" width="4" height="11" rx="2" fill="' + color + '"/></g>' +
+      '<rect x="12" y="21" width="16" height="16" rx="5" fill="' + color + '"/>' + back +
+      '<circle cx="20" cy="15" r="8" fill="' + SKIN + '"/>' +
+      '<circle cx="17" cy="15.5" r="1.2" fill="#14213d"/><circle cx="23" cy="15.5" r="1.2" fill="#14213d"/>' +
+      '<path d="M17 19 Q20 21.5 23 19" stroke="#c0392b" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="15" cy="18" r="1.3" fill="#ff9e9e88"/><circle cx="25" cy="18" r="1.3" fill="#ff9e9e88"/>' + front + '</svg>';
+  }
+  const ava = (p) => '<span class="ava" style="--pc:' + p.color + '">' + charSVG(p.ch ?? 0, p.color, true) + '</span>';
+  function houseSVG(lvl, color) {
+    if (lvl >= 3) return '<svg class="house lv3" viewBox="0 0 22 30"><rect x="3" y="6" width="16" height="23" fill="#fff" stroke="#14213d" stroke-width="1"/><polygon points="1,7 21,7 11,0" fill="' + color + '" stroke="#14213d" stroke-width="1"/>' +
+      [10, 15, 20].map((y) => '<rect x="6" y="' + y + '" width="3" height="3" fill="#7ec8ff"/><rect x="13" y="' + y + '" width="3" height="3" fill="#7ec8ff"/>').join('') + '<rect x="9" y="25" width="4" height="4" fill="' + color + '"/></svg>';
+    return '<svg class="house" viewBox="0 0 18 18"><rect x="3" y="8" width="12" height="9" fill="#fff" stroke="#14213d" stroke-width="1"/><polygon points="1,9 17,9 9,1" fill="' + color + '" stroke="#14213d" stroke-width="1"/><rect x="7.5" y="12" width="3" height="5" fill="' + color + '"/></svg>';
+  }
+  const flagSVG = (color) => '<svg class="flag" viewBox="0 0 12 18"><rect x="1" y="1" width="1.5" height="17" fill="#14213d"/><path d="M2.5 1 L11 4 L2.5 7 Z" fill="' + color + '" stroke="#14213d" stroke-width=".6"/></svg>';
+  const ICON = { start: 'Xuất phát', jail: 'Kẹt xe', park: 'Lễ hội', air: 'Sân bay', chance: 'Cơ hội', risk: 'Bất ngờ', tax: 'Thuế' };
+  $('heroChars').innerHTML = [0, 1, 2, 3].map((c) => charSVG(c, KL.COLORS[c])).join('');
+
+  const PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+  const FACE = { 1: 'translateZ(20px)', 2: 'rotateY(90deg) translateZ(20px)', 3: 'rotateX(90deg) translateZ(20px)', 4: 'rotateX(-90deg) translateZ(20px)', 5: 'rotateY(-90deg) translateZ(20px)', 6: 'rotateY(180deg) translateZ(20px)' };
+  const SHOW = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
+  for (const id of ['c1', 'c2']) $(id).innerHTML = [1, 2, 3, 4, 5, 6].map((n) => '<div class="f" style="transform:' + FACE[n] + '">' +
+    PIPS[n].map((k) => '<i style="grid-area:' + Math.ceil(k / 3) + '/' + (((k - 1) % 3) + 1) + '"></i>').join('') + '</div>').join('');
+  function setDice(d, spinIt) {
+    if (spinIt) spin++;
+    [$('c1'), $('c2')].forEach((c, k) => {
+      const [x, y] = SHOW[d[k]], t = spin * 720 * (k ? -1 : 1);
+      c.style.transform = 'rotateX(-20deg) rotateY(25deg) rotateX(' + (x + t) + 'deg) rotateY(' + (y + t / 2) + 'deg)';
+    });
+  }
 
   // ---------- Bàn cờ ----------
   function cell(i) {
@@ -173,120 +216,170 @@
     return [1 + (i - 18), 7];
   }
   const tiles = [];
-  const tokLayer = document.createElement('div'); tokLayer.className = 'tokens';
   BOARD.forEach((b, i) => {
     const el = document.createElement('div');
     const [r, c] = cell(i);
     el.style.gridRow = r; el.style.gridColumn = c;
-    const corner = ['start', 'jail', 'park', 'gojail'].includes(b.type);
-    el.className = 'tile ' + (corner ? 'corner' : b.type);
+    el.className = 'tile ' + (['start', 'jail', 'park', 'air'].includes(b.type) ? 'corner ' : '') + b.type;
     el.dataset.i = i;
-    el.addEventListener('click', () => openTile(i));
+    el.addEventListener('click', () => tileTap(i));
     $('board').appendChild(el);
     tiles.push(el);
   });
-  $('board').appendChild(tokLayer);
+  function layout() {
+    const st = $('stage'), sw = st.clientWidth || 360;
+    const W = iso ? Math.min(sw * 0.69, 430) : Math.min(sw - 20, 540);
+    const H = Math.round(iso ? W * 0.84 + 44 : W + 20);
+    st.style.height = H + 'px';
+    $('board').style.width = $('board').style.height = W + 'px';
+    $('board').className = 'board ' + (iso ? 'iso' : 'flat');
+    const cy = iso ? H / 2 + 14 : H / 2;
+    $('board').style.top = cy + 'px';
+    st.style.setProperty('--cy', cy + 'px');
+    $('view').textContent = iso ? 'Góc nhìn phẳng' : 'Góc nhìn 3D';
+  }
+  $('view').addEventListener('click', () => { iso = !iso; store.set('kl_view', iso ? '3d' : 'flat'); layout(); setTimeout(placeSprites, 520); placeSprites(); });
+  window.addEventListener('resize', () => { layout(); placeSprites(); });
+
   function drawTiles() {
     BOARD.forEach((b, i) => {
       const el = tiles[i], pr = state && state.props[i];
       const owner = pr && state.players.find((p) => p.id === pr.owner);
-      let html = '';
+      let html;
       if (b.type === 'prop') {
-        html += '<span class="band" style="background:' + GROUPS[b.g].color + '"></span>';
-        html += '<span class="nm">' + esc(b.short) + '</span>';
-        html += owner ? '<span class="own"></span>' + (pr.lvl ? '<span class="lv">' + '<i></i>'.repeat(pr.lvl) + '</span>' : '') : '<span class="pr">' + b.price + '</span>';
-      } else html = '<span class="nm">' + esc(b.short) + '</span>';
+        html = '<span class="band" style="background:' + GROUPS[b.g].color + '"></span><span class="nm">' + esc(b.short) + '</span>' +
+          '<span class="pr">' + (owner ? 'Thuê ' + KL.rentOf(state, i) : b.price) + '</span>';
+      } else html = '<span class="nm">' + ICON[b.type] + '</span>';
       if (el._h !== html) { el.innerHTML = html; el._h = html; }
       el.classList.toggle('owned', !!owner);
       if (owner) el.style.setProperty('--oc', owner.color);
     });
   }
-  function placeTokens() {
-    if (!state) return;
-    const live = state.players.filter((p) => !p.out);
-    tokLayer.innerHTML = '';
-    live.forEach((p, k) => {
-      const pos = shown[p.id] ?? p.pos;
-      const t = tiles[pos];
-      const d = document.createElement('div');
-      d.className = 'ptok';
-      d.style.background = p.color;
-      d.textContent = (p.name.trim()[0] || '?').toUpperCase();
-      const w = t.offsetWidth, h = t.offsetHeight, s = w * 0.36;
-      d.style.width = s + 'px';
-      d.style.left = t.offsetLeft + (k % 2) * (w - s - 2) + 1 + 'px';
-      d.style.top = t.offsetTop + (k < 2 ? h - s - 1 : h * 0.2) + 'px';
-      tokLayer.appendChild(d);
+  function center(i) {
+    const s = $('stage').getBoundingClientRect(), r = tiles[i].getBoundingClientRect();
+    return [r.left + r.width / 2 - s.left, r.top + r.height / 2 - s.top, r.width];
+  }
+  const charEls = {};
+  function placeSprites() {
+    if (!state || $('game').hidden) return;
+    const box = $('sprites');
+    // nhà và cờ
+    let h = '';
+    for (const k of Object.keys(state.props)) {
+      const i = Number(k), pr = state.props[i], o = state.players.find((p) => p.id === pr.owner);
+      if (!o) continue;
+      const [x, y0, tw] = center(i);
+      const y = iso ? y0 : y0 - tw * 0.18;
+      const items = pr.lvl === 0 ? [flagSVG(o.color)] : pr.lvl === 3 ? [houseSVG(3, o.color)] : Array(pr.lvl).fill(houseSVG(1, o.color));
+      items.forEach((svg, n) => { h += '<div class="sp" style="left:' + (x + (n - (items.length - 1) / 2) * 13) + 'px;top:' + (y + 2) + 'px;z-index:' + Math.round(y) + '">' + svg + '</div>'; });
+    }
+    if (box._h !== h) { box.querySelectorAll('.bld').forEach((e) => e.remove()); box.insertAdjacentHTML('afterbegin', h.replace(/class="sp"/g, 'class="sp bld"')); box._h = h; }
+    // nhân vật
+    const alive = state.players.filter((p) => !p.out);
+    for (const id of Object.keys(charEls)) if (!alive.some((p) => p.id === id)) { charEls[id].remove(); delete charEls[id]; }
+    alive.forEach((p) => {
+      let el = charEls[p.id];
+      if (!el) { el = charEls[p.id] = document.createElement('div'); el.className = 'sp char'; box.appendChild(el); }
+      const k = state.players.indexOf(p);
+      const want = charSVG(p.ch ?? k, p.color) + (p.id === me ? '' : '');
+      if (el._h !== want) { el.innerHTML = want; el._h = want; }
+      const [x, y, w] = center(shown[p.id] ?? p.pos);
+      const ox = [-0.22, 0.22, -0.22, 0.22][k] * w, oy = (iso ? [0.05, 0.05, 0.3, 0.3] : [0.5, 0.5, 0.5, 0.5])[k] * w;
+      el.style.left = x + ox + 'px'; el.style.top = y + oy + 'px'; el.style.zIndex = Math.round(y + oy) + 1;
     });
   }
-  window.addEventListener('resize', placeTokens);
 
-  const PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
-  function drawDie(el, n) {
-    el.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => (PIPS[n].includes(k) ? '<i style="grid-area:' + (Math.ceil(k / 3)) + '/' + (((k - 1) % 3) + 1) + '"></i>' : '')).join('');
-  }
-
+  // ---------- Hiệu ứng khi có trạng thái mới ----------
   function animate() {
-    // Xúc xắc lắc rồi quân cờ đi từng ô
     const s = state;
     const newRoll = rollSeq !== null && s.rollSeq !== rollSeq;
     const mv = s.move;
     const newMove = mv && animSeq !== null && mv.seq !== animSeq;
-    rollSeq = s.rollSeq; animSeq = mv ? mv.seq : animSeq;
-    if (newRoll) {
-      for (const d of [$('d1'), $('d2')]) { d.classList.remove('roll'); void d.offsetWidth; d.classList.add('roll'); }
-    }
-    drawDie($('d1'), s.dice[0]); drawDie($('d2'), s.dice[1]);
+    const first = rollSeq === null;
+    rollSeq = s.rollSeq; animSeq = mv ? mv.seq : (animSeq ?? 0);
+    if (first) { setDice(s.dice, false); if (s.rollSeq) showSum(s.dice); }
+    if (newRoll) { $('sum').hidden = true; setDice(s.dice, true); }
     for (const p of s.players) if (shown[p.id] === undefined || !(newMove && p.id === mv.id)) shown[p.id] = p.pos;
-    if (!newMove) { placeTokens(); return; }
-    const p = s.players.find((x) => x.id === mv.id);
-    let at = shown[p.id];
-    const steps = (p.pos - at + N) % N;
-    if (mv.jump || mv.steps < 0 || steps === 0) { shown[p.id] = p.pos; setTimeout(placeTokens, newRoll ? 500 : 0); return; }
+    const done = () => { animating = false; placeSprites(); render(false); afterFx(); };
+    if (!newMove && !newRoll) { placeSprites(); afterFx(); return; }
     animating = true;
-    let k = 0;
-    const go = () => {
-      if (!state || state !== s) { animating = false; return; }
-      at = (at + 1) % N; shown[p.id] = at; placeTokens();
-      if (++k < steps) setTimeout(go, 170); else { animating = false; render(false); }
+    const startWalk = () => {
+      if (newRoll) showSum(s.dice);
+      if (!newMove) return done();
+      const p = s.players.find((x) => x.id === mv.id);
+      let at = shown[p.id];
+      const steps = (p.pos - at + N) % N;
+      if (mv.jump || mv.steps < 0 || steps === 0) { shown[p.id] = p.pos; placeSprites(); return setTimeout(done, 300); }
+      const el = charEls[p.id]; if (el) el.classList.add('walk');
+      let k = 0;
+      const go = () => {
+        if (state !== s) { if (el) el.classList.remove('walk'); animating = false; return; }
+        at = (at + 1) % N; shown[p.id] = at; placeSprites();
+        if (++k < steps) setTimeout(go, 200); else setTimeout(() => { if (el) el.classList.remove('walk'); done(); }, 200);
+      };
+      go();
     };
-    setTimeout(go, newRoll ? 550 : 0);
+    setTimeout(startWalk, newRoll ? 1150 : 0);
   }
+  function showSum(d) { $('sum').textContent = d[0] + d[1]; $('sum').hidden = false; }
+  // Sau khi đi xong: hiện thẻ, thông báo, bảng hỏi
+  function afterFx() {
+    const s = state;
+    if (s.card && s.card.seq !== cardSeq && cardSeq !== null) showCard(s.card);
+    cardSeq = s.card ? s.card.seq : (cardSeq ?? 0);
+    if (s.ev && evSeq !== null && s.ev.seq !== evSeq) toast(s.ev.text, s.ev.kind);
+    evSeq = s.ev ? s.ev.seq : (evSeq ?? 0);
+    render(false);
+  }
+  function showCard(c) {
+    const who = state.players.find((p) => p.id === c.who);
+    openPop('<div class="hd" style="background:' + (c.kind === 'chance' ? '#22b35e' : '#ff8f00') + '"><small>' + (who ? esc(who.name) + ' rút thẻ' : 'Thẻ') + '</small><b>' + (c.kind === 'chance' ? 'Cơ hội' : 'Bất ngờ') + '</b></div>' +
+      '<div class="bd"><p style="font-size:18px;font-weight:600">' + esc(c.t) + '</p><button class="btn primary" data-p="close">OK</button></div>', 'card');
+    clearTimeout(showCard.t); showCard.t = setTimeout(() => { if (popKind === 'card') closePop(); }, 4000);
+  }
+  let popKind = null;
+  function openPop(html, kind) { $('popBox').innerHTML = html; $('pop').hidden = false; popKind = kind; }
+  function closePop() { $('pop').hidden = true; popKind = null; render(false); }
 
+  // ---------- Vẽ màn chơi ----------
   function render(full) {
     if (!state) return;
     const s = state;
     if (s.status === 'lobby') return renderLobby();
-    if (full) { drawTiles(); animate(); }
+    if (full) { layout(); drawTiles(); animate(); }
     const meP = s.players.find((p) => p.id === me);
     const c = KL.cur(s);
     const myTurn = s.status === 'play' && c.id === me;
-    $('turnLine').innerHTML = s.status === 'over' ? 'Kết thúc' : (myTurn ? 'Lượt của bạn' : 'Lượt của ' + esc(c.name)) +
-      '<br><span style="font-size:13px;font-weight:400;color:#c9c1ef">Vòng ' + s.round + '/' + s.maxRounds + '</span>';
-    $('potLine').textContent = 'Quỹ Hackathon: ' + KL.fmt(s.pot);
-    const cb = $('cardBox');
-    if (s.card) { cb.hidden = false; cb.className = 'cardbox ' + s.card.kind; cb.innerHTML = '<b>' + (s.card.kind === 'chance' ? 'Gọi vốn' : 'Sự cố') + '</b>' + esc(s.card.t); }
-    else cb.hidden = true;
-    tiles.forEach((t, i) => t.classList.toggle('here', s.status === 'play' && i === c.pos && !animating));
+    const b = BOARD[c.pos];
+    $('bAva').outerHTML = '<span id="bAva" class="ava" style="--pc:' + c.color + '">' + charSVG(c.ch ?? 0, c.color, true) + '</span>';
+    $('bRound').textContent = 'Vòng ' + Math.min(s.round, s.maxRounds) + '/' + s.maxRounds;
+    let title, hint;
+    if (s.status === 'over') { title = 'Ván đã kết thúc'; hint = ''; }
+    else if (animating) { title = (myTurn ? 'Bạn' : c.name) + ' đang đi...'; hint = 'Đổ được ' + (s.dice[0] + s.dice[1]); }
+    else if (myTurn) {
+      title = 'Lượt của bạn';
+      hint = { roll: c.jail ? 'Bạn đang kẹt xe: đổ đôi để thoát, hoặc trả 50 đi ngay' : 'Bấm Đổ xúc xắc để đi', buy: 'Có muốn mua đất ' + b.name + ' không?',
+        build: 'Đất của bạn: xây thêm nhà để tăng tiền thuê?', fly: 'Chạm vào ô bất kỳ trên bàn cờ để bay tới', end: 'Đang chuyển lượt...' }[s.phase];
+    } else {
+      title = 'Lượt của ' + c.name;
+      hint = { roll: 'Đang chờ ' + c.name + ' đổ xúc xắc', buy: c.name + ' đang cân nhắc mua ' + b.name, build: c.name + ' đang tính xây nhà',
+        fly: c.name + ' đang chọn nơi bay tới', end: 'Đang chuyển lượt...' }[s.phase];
+    }
+    $('bTitle').textContent = title; $('bHint').textContent = hint || '';
+    $('pot').textContent = 'Quỹ Lễ hội: ' + KL.fmt(s.pot);
+    tiles.forEach((t, i) => t.classList.toggle('pick', myTurn && s.phase === 'fly' && !animating && i !== 18));
 
-    // Nút hành động
+    // Nút
     let a = '';
     if (s.status === 'play' && myTurn && !animating) {
-      const b = BOARD[c.pos];
       if (s.phase === 'roll') {
-        a += '<button class="btn primary" data-a="roll">Đổ xúc xắc</button>';
-        if (c.jail) a += '<button class="btn" data-a="jail"' + (c.money < KL.JAIL_FEE ? ' disabled' : '') + '>Trả ' + KL.JAIL_FEE + ' để thoát bug</button>';
-      } else if (s.phase === 'buy') {
-        a += '<button class="btn primary" data-a="buy"' + (c.money < b.price ? ' disabled' : '') + '>Mua ' + esc(b.name) + ' (' + b.price + ')</button>';
-        a += '<button class="btn" data-a="skip">Bỏ qua</button>';
-      } else {
-        a += '<button class="btn primary" data-a="end">Kết thúc lượt</button>';
-      }
-      if (s.phase !== 'buy' && KL.owned(s, me).length) a += '<button class="btn ghost" data-a="assets">Nâng cấp / bán</button>';
+        a += '<button class="btn primary big" data-a="roll">Đổ xúc xắc</button>';
+        if (c.jail) a += '<button class="btn big" data-a="jail"' + (c.money < KL.JAIL_FEE ? ' disabled' : '') + '>Trả 50 đi ngay</button>';
+      } else if (s.phase === 'buy' || s.phase === 'build') a += '<button class="btn primary big" data-a="ask">Xem lựa chọn</button>';
+      else if (s.phase === 'fly') a += '<p class="wait">Chạm vào một ô trên bàn cờ để bay tới đó.</p>';
+      else a += '<p class="wait">Đang chuyển lượt...</p>';
     } else if (s.status === 'play') {
-      if (!meP || meP.out) a = '<p class="wait">' + (meP ? 'Bạn đã phá sản, ngồi xem tiếp nhé.' : 'Bạn đang xem ván này.') + '</p>';
-      else a = '<p class="wait">' + (animating ? '...' : 'Đang chờ ' + esc(c.name) + '...') + '</p>';
-      // Chơi thay khi người đến lượt mất mạng: chỉ người kế tiếp đang online mới thấy nút
+      a = '<p class="wait">' + (!meP ? 'Bạn đang xem ván này.' : meP.out ? 'Bạn đã phá sản, ngồi xem tiếp nhé.' : esc(hint || '')) + '</p>';
       if (!animating && meP && !meP.out && !online(c.id)) {
         const order = s.players.map((_, k) => s.players[(s.turn + 1 + k) % s.players.length]).filter((p) => !p.out && p.id !== c.id && online(p.id));
         if (order[0] && order[0].id === me) a += '<button class="btn" data-a="auto">' + esc(c.name) + ' mất kết nối: chơi thay lượt này</button>';
@@ -295,33 +388,61 @@
     if ($('actions')._h !== a) { $('actions').innerHTML = a; $('actions')._h = a; }
 
     $('players').innerHTML = s.players.map((p, k) =>
-      '<li class="' + (k === s.turn && s.status === 'play' ? 'turn ' : '') + (p.out ? 'out' : '') + '">' +
-      '<span class="tok" style="background:' + p.color + '">' + esc((p.name.trim()[0] || '?').toUpperCase()) + '</span>' +
+      '<li class="' + (k === s.turn && s.status === 'play' ? 'turn ' : '') + (p.out ? 'out' : '') + '">' + ava(p) +
       '<span class="nm">' + esc(p.name) + (p.id === me ? ' (bạn)' : '') + '<span class="dot' + (online(p.id) ? '' : ' off') + '"></span></span>' +
       '<span class="mo">' + (p.out ? 'Phá sản' : KL.fmt(p.money) + ' tr') + '</span>' +
-      '<span class="st">' + KL.owned(s, p.id).length + ' startup · tài sản ' + KL.fmt(KL.worth(s, p)) + (p.jail ? ' · kẹt bug' : '') + (p.free ? ' · có thẻ miễn bug' : '') + '</span></li>').join('');
-    const lg = s.log.slice(0, 25).map((l) => '<li>' + esc(l) + '</li>').join('');
+      '<span class="st">' + KL.owned(s, p.id).length + ' tỉnh · tài sản ' + KL.fmt(KL.worth(s, p)) + (p.jail ? ' · kẹt xe' : '') + (p.free ? ' · có thẻ thông đường' : '') + '</span></li>').join('');
+    const lg = s.log.slice(0, 30).map((l) => '<li>' + esc(l) + '</li>').join('');
     if ($('log')._h !== lg) { $('log').innerHTML = lg; $('log')._h = lg; }
 
-    if (meP && lastMoney !== null && full && meP.money !== lastMoney && !animating) {
-      const d = meP.money - lastMoney; if (Math.abs(d) >= 1) toast((d > 0 ? '+' : '') + KL.fmt(d) + ' triệu');
+    // Bảng hỏi Mua / Xây
+    if (myTurn && !animating && (s.phase === 'buy' || s.phase === 'build') && popFor !== s.v && popKind !== 'card') { popFor = s.v; askPop(); }
+    if (!(myTurn && (s.phase === 'buy' || s.phase === 'build')) && (popKind === 'buy' || popKind === 'build')) { $('pop').hidden = true; popKind = null; }
+    // Tự chuyển lượt
+    if (myTurn && !animating && s.phase === 'end' && endFor !== s.v) {
+      endFor = s.v; const v = s.v;
+      setTimeout(() => { if (state && state.v === v && KL.cur(state).id === me && state.phase === 'end') act((x) => KL.endTurn(x)); }, popKind === 'card' ? 2600 : 1200);
     }
-    if (meP && full) lastMoney = meP.money;
     if (s.status === 'over') showOver();
-    if (!$('sheet').hidden && openTile.i !== undefined) openTile(openTile.i, true);
+    if (!$('sheet').hidden && tileTap.i !== undefined) openTile(tileTap.i);
   }
 
+  function askPop() {
+    const s = state, c = KL.cur(s), i = c.pos, b = BOARD[i], g = GROUPS[b.g], pr = s.props[i];
+    const hd = '<div class="hd" style="background:' + g.color + '"><small>' + g.name + '</small><b>' + esc(b.name) + '</b></div>';
+    if (s.phase === 'buy') {
+      openPop(hd + '<div class="bd"><p>Giá đất <b>' + b.price + ' tr</b> · Tiền thuê ' + b.rent + ' tr</p><p class="note">Bạn đang có ' + KL.fmt(c.money) + ' tr. Mua xong có thể xây nhà luôn.</p>' +
+        '<div class="row"><button class="btn" data-p="skip">Bỏ qua</button><button class="btn primary" data-p="buy"' + (c.money < b.price ? ' disabled' : '') + '>Mua ' + b.price + '</button></div></div>', 'buy');
+    } else {
+      const lv = pr.lvl, rentNow = KL.rentOf(s, i), full = KL.fullGroup(s, me, b.g);
+      const rentNext = b.rent * KL.MULT[lv + 1] * (full ? 2 : 1);
+      openPop(hd + '<div class="bd"><div class="lvls">' + KL.LEVELS.map((n, k) => '<span class="' + (k === lv ? 'on' : k === lv + 1 ? 'nx' : '') + '">' + n + '</span>').join('') + '</div>' +
+        '<p>Xây <b>' + KL.LEVELS[lv + 1].toLowerCase() + '</b> giá <b>' + b.up + ' tr</b></p><p class="note">Tiền thuê tăng từ ' + rentNow + ' lên ' + rentNext + ' tr. Bạn có ' + KL.fmt(c.money) + ' tr.</p>' +
+        '<div class="row"><button class="btn" data-p="skip">Để sau</button><button class="btn primary" data-p="build"' + (c.money < b.up ? ' disabled' : '') + '>Xây ' + b.up + '</button></div></div>', 'build');
+    }
+  }
+  $('pop').addEventListener('click', (e) => {
+    const bt = e.target.closest('button');
+    if (!bt) { if (e.target === $('pop') && popKind === 'card') closePop(); return; }
+    const p = bt.dataset.p;
+    if (p === 'close') return closePop();
+    $('pop').hidden = true; popKind = null;
+    act((s) => {
+      if (KL.cur(s).id !== me) return false;
+      if (p === 'buy') return KL.buy(s);
+      if (p === 'build') return KL.upgrade(s, me);
+      if (p === 'skip') return KL.skipBuy(s);
+      return false;
+    });
+  });
   $('actions').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return;
-    const a = b.dataset.a;
-    if (a === 'assets') return openAssets();
+    const bt = e.target.closest('button'); if (!bt || bt.disabled) return;
+    const a = bt.dataset.a;
+    if (a === 'ask') { popFor = null; return askPop(); }
     act((s) => {
       if (KL.cur(s).id !== me && a !== 'auto') return false;
       if (a === 'roll') return KL.roll(s);
       if (a === 'jail') return KL.payJail(s);
-      if (a === 'buy') return KL.buy(s);
-      if (a === 'skip') return KL.skipBuy(s);
-      if (a === 'end') return KL.endTurn(s);
       if (a === 'auto') return KL.autoTurn(s);
       return false;
     });
@@ -330,9 +451,9 @@
   function renderLobby() {
     const s = state;
     $('lobbyCode').textContent = s.code;
-    $('lobbyPlayers').innerHTML = s.players.map((p) => '<li><span class="tok" style="background:' + p.color + '">' + esc((p.name.trim()[0] || '?').toUpperCase()) + '</span>' +
-      esc(p.name) + (p.id === s.host ? ' · chủ phòng' : '') + (p.id === me ? ' (bạn)' : '') + '<span class="dot' + (online(p.id) ? '' : ' off') + '"></span></li>').join('') +
-      (s.players.length < 4 ? '<li style="color:#c9c1ef">Còn ' + (4 - s.players.length) + ' chỗ trống</li>' : '');
+    $('lobbyPlayers').innerHTML = s.players.map((p) => '<li>' + ava(p) + '<span>' + esc(p.name) + (p.id === s.host ? ' · chủ phòng' : '') + (p.id === me ? ' (bạn)' : '') +
+      '<span class="dot' + (online(p.id) ? '' : ' off') + '"></span></span></li>').join('') +
+      (s.players.length < 4 ? '<li style="color:#4b5a7a">Còn ' + (4 - s.players.length) + ' chỗ trống</li>' : '');
     const host = s.host === me;
     $('hostBox').hidden = !host;
     $('rounds').value = String(s.maxRounds);
@@ -341,68 +462,59 @@
       host ? (s.players.length < 2 ? 'Gửi mã cho bạn bè, cần ít nhất 2 người.' : 'Đủ người rồi, bấm Bắt đầu nhé.') : 'Chờ chủ phòng bấm Bắt đầu...';
   }
 
-  // ---------- Bảng chi tiết ô ----------
-  function openTile(i, refresh) {
-    openTile.i = i;
+  // ---------- Chạm vào ô ----------
+  function tileTap(i) {
+    const s = state;
+    if (s && s.status === 'play' && KL.cur(s).id === me && s.phase === 'fly' && !animating) {
+      if (i === 18) return toast('Chọn một ô khác Sân bay nhé');
+      return act((x) => KL.fly(x, i));
+    }
+    openTile(i);
+  }
+  function openTile(i) {
+    tileTap.i = i;
     const b = BOARD[i], s = state;
     let h = '<h2>' + esc(b.name) + '</h2>';
     if (b.type === 'prop') {
       const pr = s && s.props[i];
       const owner = pr && s.players.find((p) => p.id === pr.owner);
       h += '<span class="grp" style="background:' + GROUPS[b.g].color + '">' + GROUPS[b.g].name + '</span>';
-      const rows = [['Phí dịch vụ', b.rent], ['Đủ bộ 2 màu', b.rent * 2], ['Phiên bản 2.0', b.rent * KL.MULT[1]], ['Phiên bản 3.0', b.rent * KL.MULT[2]], ['Phiên bản 4.0', b.rent * KL.MULT[3]]];
-      const on = pr ? (pr.lvl ? 1 + pr.lvl : (KL.fullGroup(s, pr.owner, b.g) ? 1 : 0)) : -1;
-      h += '<table>' + rows.map((r, k) => '<tr' + (k === on ? ' class="on"' : '') + '><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') +
-        '<tr><td>Giá mua</td><td>' + b.price + '</td></tr><tr><td>Mỗi lần nâng cấp</td><td>' + b.up + '</td></tr></table>';
-      h += '<p class="note">' + (owner ? 'Chủ sở hữu: ' + esc(owner.name) + (pr.lvl ? ', phiên bản ' + (pr.lvl + 1) + '.0' : '') : 'Chưa có chủ.') + '</p>';
-      if (s && pr && pr.owner === me) {
-        if (KL.canUpgrade(s, me, i)) h += '<button class="btn primary" data-t="up">Nâng cấp (' + b.up + ')</button>';
-        else if (pr.lvl < 3) h += '<p class="note">Nâng cấp được khi bạn sở hữu đủ cả nhóm màu, đang trong lượt của mình và đủ tiền.</p>';
-        if (KL.canSell(s, me, i)) h += '<button class="btn" data-t="sell">' + (pr.lvl ? 'Hạ cấp, nhận lại ' + Math.floor(b.up / 2) : 'Bán cho ngân hàng, nhận ' + Math.floor(b.price / 2)) + '</button>';
-      }
+      const rows = KL.LEVELS.map((n, k) => [n, b.rent * KL.MULT[k]]);
+      h += '<table>' + rows.map((r, k) => '<tr' + (pr && pr.lvl === k ? ' class="on"' : '') + '><td>Tiền thuê: ' + r[0].toLowerCase() + '</td><td>' + r[1] + '</td></tr>').join('') +
+        '<tr><td>Giá đất</td><td>' + b.price + '</td></tr><tr><td>Mỗi lần xây</td><td>' + b.up + '</td></tr></table>';
+      h += '<p class="note">' + (owner ? 'Chủ đất: ' + esc(owner.name) + '. ' : 'Chưa có chủ. ') + 'Có đủ 2 tỉnh cùng màu thì tiền thuê nhân đôi.</p>';
+      if (s && pr && KL.canSell(s, me, i) && s.phase === 'roll') h += '<button class="btn" data-t="sell">' + (pr.lvl ? 'Bán bớt 1 nhà, nhận ' + Math.floor(b.up / 2) : 'Bán đất cho ngân hàng, nhận ' + Math.floor(b.price / 2)) + '</button>';
     } else {
-      const info = { start: 'Mỗi lần đi qua hoặc dừng ở đây nhận 200 triệu.', chance: 'Rút một thẻ Gọi vốn, thường là tin vui.', risk: 'Rút một thẻ Sự cố, cẩn thận!',
-        tax: 'Trả 100 triệu tiền GPU vào quỹ Hackathon.', park: 'Dừng ở đây nhận toàn bộ quỹ Hackathon (hiện có ' + (s ? KL.fmt(s.pot) : 0) + ').',
-        jail: 'Chỉ ghé thăm thì không sao. Bị kẹt bug thì trả 50 hoặc đổ đôi để ra.', gojail: 'Server sập! Vào thẳng ô Kẹt bug.' };
-      h += '<p class="note">' + info[b.type] + '</p>';
+      const info = { start: 'Mỗi lần đi qua hoặc dừng ở đây nhận 200 triệu.', chance: 'Rút một thẻ Cơ hội, thường là tin vui.', risk: 'Rút một thẻ Bất ngờ, có thể vui hoặc buồn.',
+        tax: 'Đóng 100 triệu tiền thuế vào quỹ Lễ hội.', park: 'Dừng ở đây nhận toàn bộ quỹ Lễ hội (hiện có ' + (s ? KL.fmt(s.pot) : 0) + ').',
+        jail: 'Chỉ ghé qua thì không sao. Bị kẹt xe thì trả 50 hoặc đổ đôi để đi tiếp.', air: 'Dừng ở đây được chọn bay tới bất kỳ ô nào trên bàn cờ.' };
+      h += '<p class="note" style="font-size:16px">' + info[b.type] + '</p>';
     }
-    h += '<button class="btn" data-t="close">Đóng</button>';
+    h += '<button class="btn primary" data-t="close">Đóng</button>';
     $('sheetBox').innerHTML = h; $('sheet').hidden = false;
   }
-  function openAssets() {
-    const s = state, mine = KL.owned(s, me).sort((x, y) => x - y);
-    openTile.i = undefined;
-    $('sheetBox').innerHTML = '<h2>Startup của bạn</h2><p class="note">Chạm vào một startup để nâng cấp hoặc bán.</p>' +
-      mine.map((i) => '<button class="btn" data-open="' + i + '" style="text-align:left;border-left:8px solid ' + GROUPS[BOARD[i].g].color + '">' + esc(BOARD[i].name) +
-        (s.props[i].lvl ? ' · v' + (s.props[i].lvl + 1) + '.0' : '') + (KL.canUpgrade(s, me, i) ? ' · nâng cấp được' : '') + '</button>').join('') +
-      '<button class="btn" data-t="close">Đóng</button>';
-    $('sheet').hidden = false;
-  }
   $('sheet').addEventListener('click', (e) => {
-    if (e.target === $('sheet')) { $('sheet').hidden = true; openTile.i = undefined; return; }
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.open) return openTile(Number(b.dataset.open));
-    const i = openTile.i;
-    if (b.dataset.t === 'close') { $('sheet').hidden = true; openTile.i = undefined; }
-    if (b.dataset.t === 'up') act((s) => KL.upgrade(s, me, i));
-    if (b.dataset.t === 'sell') act((s) => KL.sell(s, me, i));
+    if (e.target === $('sheet')) { $('sheet').hidden = true; tileTap.i = undefined; return; }
+    const bt = e.target.closest('button'); if (!bt) return;
+    const i = tileTap.i;
+    if (bt.dataset.t === 'close') { $('sheet').hidden = true; tileTap.i = undefined; }
+    if (bt.dataset.t === 'sell') act((s) => KL.sell(s, me, i));
   });
 
+  let overShown = false;
   function showOver() {
     const s = state;
-    if (!$('over').hidden) return;
+    if (overShown || !$('over').hidden) return;
+    overShown = true;
     const r = s.players.slice().sort((a, b) => (a.out - b.out) || KL.worth(s, b) - KL.worth(s, a));
     const w = s.players.find((p) => p.id === s.winner);
-    $('overBox').innerHTML = '<h2>' + (w ? esc(w.name) + ' là Kỳ Lân AI!' : 'Kết thúc') + '</h2><p class="note">Xếp hạng theo tổng tài sản (tiền mặt, startup và nâng cấp).</p><ol class="rank">' +
-      r.map((p, k) => '<li><span>' + (k + 1) + '.</span><span class="tok" style="background:' + p.color + '"></span><span>' + esc(p.name) + '</span><span>' + (p.out ? 'Phá sản' : KL.fmt(KL.worth(s, p))) + '</span></li>').join('') +
+    $('overBox').innerHTML = '<h2>' + (w ? esc(w.name) + ' là Tỷ Phú Ba Miền!' : 'Kết thúc') + '</h2><p class="note">Xếp hạng theo tổng tài sản (tiền mặt, đất và nhà).</p><ol class="rank">' +
+      r.map((p, k) => '<li><span>' + (k + 1) + '.</span>' + ava(p) + '<span>' + esc(p.name) + '</span><span>' + (p.out ? 'Phá sản' : KL.fmt(KL.worth(s, p))) + '</span></li>').join('') +
       '</ol><button class="btn primary" id="again">Về trang chủ</button><button class="btn" id="seeBoard">Xem lại bàn cờ</button>';
     $('over').hidden = false;
-    $('again').onclick = () => leaveRoom();
-    $('seeBoard').onclick = () => { $('over').hidden = true; showOver.dismissed = true; };
+    $('again').onclick = () => { overShown = false; leaveRoom(); };
+    $('seeBoard').onclick = () => { $('over').hidden = true; };
   }
-  const _showOver = showOver;
-  // không bật lại bảng kết quả sau khi người chơi đã đóng
-  showOver = function () { if (!showOver.dismissed) _showOver(); };
 
   // ---------- Khởi động ----------
   setupHome(); show('home'); netBadge();

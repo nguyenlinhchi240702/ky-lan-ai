@@ -1,4 +1,4 @@
-# Kỳ Lân AI — cờ tỷ phú công nghệ, chơi online trên iPhone
+# Tỷ Phú Ba Miền — cờ tỷ phú tỉnh thành Việt Nam, chơi online trên iPhone
 
 Game web (PWA) cho 2–4 người, mỗi người một điện thoại. Không cần tài khoản, không cần App Store.
 
@@ -11,6 +11,7 @@ Game web (PWA) cho 2–4 người, mỗi người một điện thoại. Không 
 Lỡ thoát hay tắt máy: mở lại game, bấm **Quay lại phòng XXXX**. Nếu một người mất mạng tới lượt, người kế tiếp sẽ thấy nút **chơi thay lượt này**.
 
 ## Kỹ thuật
+- Bàn cờ nghiêng 3D (đổi được sang góc nhìn phẳng), nhân vật SVG đi từng ô, xúc xắc 3D bằng CSS.
 - File tĩnh: `index.html`, `style.css`, `game.js` (luật chơi), `app.js` (giao diện + mạng), `mqtt.min.js` (mqtt.js 5.18), icon, manifest.
 - Đồng bộ giữa các máy qua máy chủ MQTT công cộng miễn phí (broker.emqx.io và broker.hivemq.com, gửi song song cả hai). Trạng thái ván lưu dạng retained message, chỉ người đến lượt mới ghi.
 - Thử nội bộ với broker riêng: thêm `?broker=ws://localhost:8888` vào link.

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Kỳ Lân AI</title>
-<meta name="description" content="Kỳ Lân AI: cờ tỷ phú công nghệ chơi online 2 đến 4 người, mỗi người một điện thoại.">
-<meta name="theme-color" content="#1d1442">
+<title>Tỷ Phú Ba Miền</title>
+<meta name="description" content="Tỷ Phú Ba Miền: cờ tỷ phú tỉnh thành Việt Nam, chơi online 2 đến 4 người, mỗi người một điện thoại.">
+<meta name="theme-color" content="#bfe6ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Kỳ Lân AI">
+<meta name="apple-mobile-web-app-title" content="Tỷ Phú">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -23,16 +23,9 @@
 
 <section id="home" class="screen">
   <div class="hero">
-    <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="60" cy="60" r="56" fill="#ffcc33"/>
-      <path d="M60 14 L68 46 L52 46 Z" fill="#1d1442"/>
-      <circle cx="60" cy="72" r="26" fill="#fff"/>
-      <circle cx="50" cy="70" r="5" fill="#1d1442"/><circle cx="70" cy="70" r="5" fill="#1d1442"/>
-      <path d="M50 84 Q60 92 70 84" stroke="#1d1442" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <circle cx="40" cy="58" r="4" fill="#ff7a59"/><circle cx="80" cy="58" r="4" fill="#2f80ff"/>
-    </svg>
-    <h1>Kỳ Lân AI</h1>
-    <p class="sub">Cờ tỷ phú công nghệ. Mua startup AI, nâng cấp sản phẩm, thu phí dịch vụ và trở thành kỳ lân tỷ đô. 2 đến 4 người, mỗi người một điện thoại.</p>
+    <div id="heroChars" class="herochars"></div>
+    <h1>Tỷ Phú Ba Miền</h1>
+    <p class="sub">Đi khắp 16 tỉnh thành, mua đất, xây nhà, xây khách sạn và thu tiền thuê. 2 đến 4 người, mỗi người một điện thoại.</p>
   </div>
   <div class="card">
     <label for="name">Tên của bạn</label>
@@ -50,12 +43,13 @@
   <details class="rules">
     <summary>Luật chơi</summary>
     <ul>
-      <li>Mỗi người bắt đầu với 1.500 triệu. Đi qua ô Khởi nghiệp nhận 200.</li>
-      <li>Dừng ở startup chưa ai mua thì được mua. Dừng ở startup của người khác thì trả phí dịch vụ cho chủ.</li>
-      <li>Sở hữu đủ 2 startup cùng màu thì phí nhân đôi và được nâng cấp lên phiên bản 2.0, 3.0, 4.0 (phí tăng 4, 10, 20 lần).</li>
-      <li>Ô Gọi vốn và Sự cố cho bạn rút thẻ. Hóa đơn GPU và tiền phạt dồn vào quỹ Hackathon, ai dừng ở ô Hackathon thì nhận cả quỹ.</li>
-      <li>Rơi vào Sập server là vào Kẹt bug: trả 50 để ra ngay, hoặc đổ đôi để thoát, tối đa kẹt 2 lượt.</li>
-      <li>Hết tiền thì tự bán bớt nâng cấp và startup, vẫn thiếu là phá sản. Hết số vòng đã chọn, ai tổng tài sản cao nhất thắng.</li>
+      <li>Mỗi người có 2.000 triệu. Đi qua ô Xuất phát nhận 200.</li>
+      <li>Dừng ở tỉnh chưa ai mua thì được mua đất, mua xong xây nhà luôn nếu muốn.</li>
+      <li>Dừng ở tỉnh của mình thì xây thêm: 1 nhà, 2 nhà rồi khách sạn. Càng xây cao tiền thuê càng đắt (gấp 4, 12, 30 lần).</li>
+      <li>Dừng ở tỉnh của người khác thì trả tiền thuê. Có đủ 2 tỉnh cùng màu thì tiền thuê nhân đôi.</li>
+      <li>Sân bay: chọn bay tới ô nào cũng được. Thuế và tiền phạt dồn vào quỹ Lễ hội, ai dừng ở Lễ hội nhận hết.</li>
+      <li>Kẹt xe: trả 50 để đi ngay, hoặc đổ đôi để thoát, tối đa kẹt 2 lượt.</li>
+      <li>Hết tiền thì tự bán nhà, bán đất, vẫn thiếu là phá sản. Hết số vòng, ai giàu nhất thắng.</li>
     </ul>
   </details>
 </section>
@@ -81,20 +75,20 @@
 </section>
 
 <section id="game" class="screen" hidden>
-  <div id="board" class="board">
-    <div class="center">
-      <div id="turnLine" class="turnline"></div>
-      <div class="dice"><div id="d1" class="die"></div><div id="d2" class="die"></div></div>
-      <div id="cardBox" class="cardbox" hidden></div>
-      <div id="potLine" class="pot"></div>
-    </div>
+  <div class="banner"><span id="bAva" class="ava"></span><div><b id="bTitle"></b><span id="bHint"></span></div><span id="bRound" class="round"></span></div>
+  <div id="stage" class="stage">
+    <div id="board" class="board iso"><div class="lawn"></div></div>
+    <div id="sprites" class="sprites"></div>
+    <div class="dicebox"><div id="sum" class="sum" hidden></div><div class="dice"><div class="cube" id="c1"></div><div class="cube" id="c2"></div></div><div id="pot" class="potline"></div></div>
   </div>
+  <div class="bar"><button id="view" class="btn ghost small">Góc nhìn phẳng</button></div>
   <div id="actions" class="actions"></div>
   <ul id="players" class="players"></ul>
-  <ol id="log" class="log"></ol>
+  <details class="logbox"><summary>Nhật ký ván chơi</summary><ol id="log" class="log"></ol></details>
   <button id="leaveGame" class="btn ghost small">Thoát về trang chủ</button>
 </section>
 
+<div id="pop" class="pop" hidden><div class="popbox" id="popBox"></div></div>
 <div id="sheet" class="sheet" hidden><div class="sheetbox" id="sheetBox"></div></div>
 <div id="over" class="sheet" hidden><div class="sheetbox" id="overBox"></div></div>
 <div id="toast" class="toast" hidden></div>
