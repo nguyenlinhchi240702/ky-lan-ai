@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Kỳ Lân AI</title>
+<meta name="description" content="Kỳ Lân AI: cờ tỷ phú công nghệ chơi online 2 đến 4 người, mỗi người một điện thoại.">
+<meta name="theme-color" content="#1d1442">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kỳ Lân AI">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="net" class="net"></div>
+
+<section id="home" class="screen">
+  <div class="hero">
+    <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="56" fill="#ffcc33"/>
+      <path d="M60 14 L68 46 L52 46 Z" fill="#1d1442"/>
+      <circle cx="60" cy="72" r="26" fill="#fff"/>
+      <circle cx="50" cy="70" r="5" fill="#1d1442"/><circle cx="70" cy="70" r="5" fill="#1d1442"/>
+      <path d="M50 84 Q60 92 70 84" stroke="#1d1442" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="40" cy="58" r="4" fill="#ff7a59"/><circle cx="80" cy="58" r="4" fill="#2f80ff"/>
+    </svg>
+    <h1>Kỳ Lân AI</h1>
+    <p class="sub">Cờ tỷ phú công nghệ. Mua startup AI, nâng cấp sản phẩm, thu phí dịch vụ và trở thành kỳ lân tỷ đô. 2 đến 4 người, mỗi người một điện thoại.</p>
+  </div>
+  <div class="card">
+    <label for="name">Tên của bạn</label>
+    <input id="name" maxlength="16" autocomplete="nickname" placeholder="Ví dụ: Chi">
+    <button id="create" class="btn primary">Tạo phòng mới</button>
+    <div class="or">hoặc vào phòng của bạn bè</div>
+    <div class="row">
+      <input id="code" maxlength="4" placeholder="Mã phòng" autocapitalize="characters" autocomplete="off">
+      <button id="join" class="btn">Vào phòng</button>
+    </div>
+    <button id="rejoin" class="btn ghost" hidden></button>
+    <p id="homeMsg" class="msg"></p>
+  </div>
+  <p id="installTip" class="tip" hidden>Mẹo: trong Safari bấm nút Chia sẻ rồi chọn "Thêm vào Màn hình chính" để có icon như app thật.</p>
+  <details class="rules">
+    <summary>Luật chơi</summary>
+    <ul>
+      <li>Mỗi người bắt đầu với 1.500 triệu. Đi qua ô Khởi nghiệp nhận 200.</li>
+      <li>Dừng ở startup chưa ai mua thì được mua. Dừng ở startup của người khác thì trả phí dịch vụ cho chủ.</li>
+      <li>Sở hữu đủ 2 startup cùng màu thì phí nhân đôi và được nâng cấp lên phiên bản 2.0, 3.0, 4.0 (phí tăng 4, 10, 20 lần).</li>
+      <li>Ô Gọi vốn và Sự cố cho bạn rút thẻ. Hóa đơn GPU và tiền phạt dồn vào quỹ Hackathon, ai dừng ở ô Hackathon thì nhận cả quỹ.</li>
+      <li>Rơi vào Sập server là vào Kẹt bug: trả 50 để ra ngay, hoặc đổ đôi để thoát, tối đa kẹt 2 lượt.</li>
+      <li>Hết tiền thì tự bán bớt nâng cấp và startup, vẫn thiếu là phá sản. Hết số vòng đã chọn, ai tổng tài sản cao nhất thắng.</li>
+    </ul>
+  </details>
+</section>
+
+<section id="lobby" class="screen" hidden>
+  <div class="card">
+    <p class="label">Mã phòng</p>
+    <p id="lobbyCode" class="bigcode"></p>
+    <div class="row">
+      <button id="share" class="btn">Gửi link mời</button>
+      <button id="copy" class="btn ghost">Sao chép</button>
+    </div>
+    <p class="label">Người chơi</p>
+    <ul id="lobbyPlayers" class="plist"></ul>
+    <div id="hostBox">
+      <label for="rounds">Số vòng</label>
+      <select id="rounds"><option value="10">10 vòng, khoảng 20 phút</option><option value="20" selected>20 vòng, khoảng 40 phút</option><option value="30">30 vòng, khoảng 1 giờ</option></select>
+      <button id="startBtn" class="btn primary">Bắt đầu</button>
+    </div>
+    <p id="lobbyMsg" class="msg"></p>
+    <button id="leave" class="btn ghost">Rời phòng</button>
+  </div>
+</section>
+
+<section id="game" class="screen" hidden>
+  <div id="board" class="board">
+    <div class="center">
+      <div id="turnLine" class="turnline"></div>
+      <div class="dice"><div id="d1" class="die"></div><div id="d2" class="die"></div></div>
+      <div id="cardBox" class="cardbox" hidden></div>
+      <div id="potLine" class="pot"></div>
+    </div>
+  </div>
+  <div id="actions" class="actions"></div>
+  <ul id="players" class="players"></ul>
+  <ol id="log" class="log"></ol>
+  <button id="leaveGame" class="btn ghost small">Thoát về trang chủ</button>
+</section>
+
+<div id="sheet" class="sheet" hidden><div class="sheetbox" id="sheetBox"></div></div>
+<div id="over" class="sheet" hidden><div class="sheetbox" id="overBox"></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="mqtt.min.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
