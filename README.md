@@ -8,6 +8,8 @@ Game web (PWA) cho 2–4 người, mỗi người một điện thoại. Không 
 3. Đủ 2–4 người thì chủ phòng chọn số vòng và bấm **Bắt đầu**.
 4. Muốn có icon như app: trong Safari bấm nút Chia sẻ → **Thêm vào Màn hình chính**.
 
+Thiếu người: chủ phòng bấm **+ Thêm người máy** (tối đa 4 người tính cả máy). Trong ván có nút thả biểu cảm và nút bật/tắt âm thanh.
+
 Lỡ thoát hay tắt máy: mở lại game, bấm **Quay lại phòng XXXX**. Nếu một người mất mạng tới lượt, người kế tiếp sẽ thấy nút **chơi thay lượt này**.
 
 ## Kỹ thuật

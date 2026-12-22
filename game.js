@@ -95,12 +95,12 @@
     log(s, 'Phòng ' + code + ' đã mở.');
     return s;
   }
-  function addPlayer(s, id, name) {
+  function addPlayer(s, id, name, bot) {
     if (s.status !== 'lobby' || s.players.length >= 4 || s.players.some((p) => p.id === id)) return false;
     const used = s.players.map((p) => p.ch);
     const ch = [0, 1, 2, 3].find((c) => !used.includes(c));
     s.players.push({ id, name: String(name || 'Người chơi').slice(0, 16), ch, color: COLORS[ch],
-      money: START_MONEY, pos: 0, jail: 0, free: 0, out: false });
+      money: START_MONEY, pos: 0, jail: 0, free: 0, out: false, bot: !!bot });
     return true;
   }
   function removePlayer(s, id) {
@@ -188,6 +188,7 @@
       log(s, p.name + ' trả ' + owner.name + ' ' + fmt(r) + ' tiền thuê ở ' + b.name + '.');
       event(s, 'rent', p.name + ' trả ' + fmt(r) + ' tiền thuê cho ' + owner.name, p.id, r);
       pay(s, p, r, owner);
+      if (!p.out && pr.lvl < 3 && s.props[p.pos] && p.money >= takeCost(s, p.pos)) s.phase = 'take';
     } else if (b.type === 'tax') {
       log(s, p.name + ' đóng thuế ' + TAX + ' vào quỹ Lễ hội.');
       event(s, 'bad', p.name + ' đóng thuế ' + TAX, p.id, TAX);
@@ -251,7 +252,7 @@
     return true;
   }
   function skipBuy(s) {
-    if (s.phase !== 'buy' && s.phase !== 'build') return false;
+    if (s.phase !== 'buy' && s.phase !== 'build' && s.phase !== 'take') return false;
     s.phase = 'end';
     return true;
   }
@@ -266,6 +267,23 @@
     log(s, p.name + ' xây ' + LEVELS[s.props[p.pos].lvl].toLowerCase() + ' ở ' + b.name + '.');
     event(s, 'build', p.name + ' xây ' + LEVELS[s.props[p.pos].lvl].toLowerCase() + ' ở ' + b.name, p.id, b.up);
     s.phase = s.props[p.pos].lvl < 3 && p.money >= b.up ? 'build' : 'end';
+    return true;
+  }
+  // Mua lại đất của đối thủ: 1,5 lần giá đất và nhà, tiền vào túi chủ cũ
+  function takeCost(s, i) {
+    const pr = s.props[i], b = BOARD[i];
+    return pr ? Math.round((b.price + pr.lvl * b.up) * 1.5) : 0;
+  }
+  function takeover(s) {
+    const p = cur(s), i = p.pos, pr = s.props[i], b = BOARD[i];
+    if (s.phase !== 'take' || !pr || pr.owner === p.id) return false;
+    const cost = takeCost(s, i);
+    if (p.money < cost) return false;
+    const owner = s.players.find((x) => x.id === pr.owner);
+    p.money -= cost; owner.money += cost; pr.owner = p.id;
+    log(s, p.name + ' mua lại ' + b.name + ' của ' + owner.name + ' giá ' + fmt(cost) + '!');
+    event(s, 'take', p.name + ' mua lại ' + b.name + ' của ' + owner.name + '!', p.id, cost);
+    s.phase = pr.lvl < 3 && p.money >= b.up ? 'build' : 'end';
     return true;
   }
   function fly(s, idx) {
@@ -306,12 +324,34 @@
     const name = cur(s).name;
     if (s.phase === 'roll') roll(s, rand);
     if (s.status === 'play' && s.phase === 'fly') fly(s, 0);
-    if (s.status === 'play' && (s.phase === 'buy' || s.phase === 'build')) skipBuy(s);
+    if (s.status === 'play' && (s.phase === 'buy' || s.phase === 'build' || s.phase === 'take')) skipBuy(s);
     log(s, 'Lượt của ' + name + ' được chơi thay vì mất kết nối.');
     return endTurn(s, true);
   }
 
-  root.KL = { BOARD, GROUPS, N, LEVELS, fly, START_MONEY, JAIL_FEE, MULT, COLORS, clone, fmt, cur, owned, fullGroup, rentOf, worth,
+  // Người máy: quyết định một bước cho người đang tới lượt
+  function botStep(s, rand = Math.random) {
+    const p = cur(s), b = BOARD[p.pos];
+    if (s.status !== 'play') return false;
+    if (s.phase === 'roll') { if (p.jail && p.money > 600) payJail(s); return roll(s, rand); }
+    if (s.phase === 'buy') return p.money - b.price >= 120 ? buy(s) : skipBuy(s);
+    if (s.phase === 'build') return p.money - b.up >= 250 ? upgrade(s, p.id) : skipBuy(s);
+    if (s.phase === 'take') return p.money - takeCost(s, p.pos) >= 500 && rand() < 0.7 ? takeover(s) : skipBuy(s);
+    if (s.phase === 'fly') {
+      const opts = BOARD.map((x, i) => i).filter((i) => i !== 18 && BOARD[i].type === 'prop' && (!s.props[i] || s.props[i].owner === p.id));
+      const pick = opts.sort((x, y) => BOARD[y].price - BOARD[x].price)[0];
+      return fly(s, pick ?? 0);
+    }
+    if (s.phase === 'end') return endTurn(s);
+    return false;
+  }
+  const BOT_NAMES = ['Máy Tèo', 'Máy Tí', 'Máy Sửu', 'Máy Dần'];
+  function addBot(s) {
+    const n = BOT_NAMES.find((x) => !s.players.some((p) => p.name === x)) || 'Máy';
+    return addPlayer(s, 'bot-' + Math.random().toString(36).slice(2, 8), n, true);
+  }
+
+  root.KL = { takeCost, takeover, botStep, addBot, BOARD, GROUPS, N, LEVELS, fly, START_MONEY, JAIL_FEE, MULT, COLORS, clone, fmt, cur, owned, fullGroup, rentOf, worth,
     newRoom, addPlayer, removePlayer, start, roll, payJail, buy, skipBuy, upgrade, canUpgrade, sell, canSell, endTurn, autoTurn };
   if (typeof module !== 'undefined') module.exports = root.KL;
 })(typeof window !== 'undefined' ? window : globalThis);

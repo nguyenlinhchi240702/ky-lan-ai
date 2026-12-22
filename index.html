@@ -47,6 +47,8 @@
       <li>Dừng ở tỉnh chưa ai mua thì được mua đất, mua xong xây nhà luôn nếu muốn.</li>
       <li>Dừng ở tỉnh của mình thì xây thêm: 1 nhà, 2 nhà rồi khách sạn. Càng xây cao tiền thuê càng đắt (gấp 4, 12, 30 lần).</li>
       <li>Dừng ở tỉnh của người khác thì trả tiền thuê. Có đủ 2 tỉnh cùng màu thì tiền thuê nhân đôi.</li>
+      <li>Trả thuê xong được quyền mua lại đất đó với giá gấp 1,5 lần (tiền vào túi chủ cũ). Đất đã có khách sạn thì không mua lại được.</li>
+      <li>Mỗi lượt có 45 giây, hết giờ game tự đi giúp. Thiếu người thì chủ phòng thêm người máy.</li>
       <li>Sân bay: chọn bay tới ô nào cũng được. Thuế và tiền phạt dồn vào quỹ Lễ hội, ai dừng ở Lễ hội nhận hết.</li>
       <li>Kẹt xe: trả 50 để đi ngay, hoặc đổ đôi để thoát, tối đa kẹt 2 lượt.</li>
       <li>Hết tiền thì tự bán nhà, bán đất, vẫn thiếu là phá sản. Hết số vòng, ai giàu nhất thắng.</li>
@@ -67,6 +69,7 @@
     <div id="hostBox">
       <label for="rounds">Số vòng</label>
       <select id="rounds"><option value="10">10 vòng, khoảng 20 phút</option><option value="20" selected>20 vòng, khoảng 40 phút</option><option value="30">30 vòng, khoảng 1 giờ</option></select>
+      <button id="addBot" class="btn">+ Thêm người máy</button>
       <button id="startBtn" class="btn primary">Bắt đầu</button>
     </div>
     <p id="lobbyMsg" class="msg"></p>
@@ -81,8 +84,9 @@
     <div id="sprites" class="sprites"></div>
     <div class="dicebox"><div id="sum" class="sum" hidden></div><div class="dice"><div class="cube" id="c1"></div><div class="cube" id="c2"></div></div><div id="pot" class="potline"></div></div>
   </div>
-  <div class="bar"><button id="view" class="btn ghost small">Góc nhìn phẳng</button></div>
+  <div class="bar"><button id="sound" class="btn ghost small"></button><button id="view" class="btn ghost small">Góc nhìn phẳng</button></div>
   <div id="actions" class="actions"></div>
+  <div id="reacts" class="reacts"></div>
   <ul id="players" class="players"></ul>
   <details class="logbox"><summary>Nhật ký ván chơi</summary><ol id="log" class="log"></ol></details>
   <button id="leaveGame" class="btn ghost small">Thoát về trang chủ</button>
