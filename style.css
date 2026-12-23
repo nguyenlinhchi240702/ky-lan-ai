@@ -162,3 +162,14 @@ input:focus,select:focus,.btn:focus-visible{outline:3px solid var(--acc);outline
 .confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{top:110%;transform:rotate(720deg) translateX(40px)}}
 @media (prefers-reduced-motion:reduce){.floaty,.confetti i{animation-duration:.01s}}
+
+.menu{display:grid;gap:14px}
+.gamecard{display:grid;gap:4px;text-align:left;font:inherit;color:var(--ink);text-decoration:none;background:#fff;border:0;border-radius:22px;padding:14px 16px 16px;box-shadow:0 8px 0 #9fcff0;cursor:pointer}
+.gamecard:active{transform:translateY(4px);box-shadow:0 4px 0 #9fcff0}
+.gamecard b{font-size:26px;line-height:1.1;color:#e4572e}
+.gamecard.oq{background:#f6e3c3;box-shadow:0 8px 0 #d9b98a}.gamecard.oq b{color:#a0400b}
+.gamecard>span:last-child{color:var(--muted);font-size:15px}
+.gc-pic{display:flex;justify-content:center;align-items:flex-end;height:96px}
+.gc-pic svg{height:100%;width:auto;max-width:100%}
+#gcChars svg{width:52px;height:80px}
+#backMenu{margin-bottom:4px}

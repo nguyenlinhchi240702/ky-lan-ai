@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Tỷ Phú Ba Miền</title>
+<title>Góc Trò Chơi</title>
 <meta name="description" content="Tỷ Phú Ba Miền: cờ tỷ phú tỉnh thành Việt Nam, chơi online 2 đến 4 người, mỗi người một điện thoại.">
 <meta name="theme-color" content="#bfe6ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tỷ Phú">
+<meta name="apple-mobile-web-app-title" content="Trò Chơi">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,7 +21,19 @@
 <body>
 <div id="net" class="net"></div>
 
-<section id="home" class="screen">
+<section id="menu" class="screen">
+  <div class="hero">
+    <h1>Góc Trò Chơi</h1>
+    <p class="sub">Chọn trò để chơi cùng bạn bè, mỗi người một điện thoại.</p>
+  </div>
+  <div class="menu">
+    <button id="goTyphu" class="gamecard tp"><span class="gc-pic" id="gcChars"></span><b>Tỷ Phú Ba Miền</b><span>Mua đất, xây nhà 16 tỉnh thành. 2 đến 4 người, có người máy.</span></button>
+    <a href="oanquan.html" class="gamecard oq"><span class="gc-pic"><svg viewBox="0 0 200 90" aria-hidden="true"><rect x="4" y="8" width="192" height="74" rx="37" fill="#a0632d"/><rect x="38" y="14" width="22" height="28" rx="5" fill="#f3d9ae"/><rect x="63" y="14" width="22" height="28" rx="5" fill="#f3d9ae"/><rect x="88" y="14" width="22" height="28" rx="5" fill="#f3d9ae"/><rect x="113" y="14" width="22" height="28" rx="5" fill="#f3d9ae"/><rect x="138" y="14" width="22" height="28" rx="5" fill="#f3d9ae"/><rect x="38" y="48" width="22" height="28" rx="5" fill="#f3d9ae"/><rect x="63" y="48" width="22" height="28" rx="5" fill="#f3d9ae"/><rect x="88" y="48" width="22" height="28" rx="5" fill="#f3d9ae"/><rect x="113" y="48" width="22" height="28" rx="5" fill="#f3d9ae"/><rect x="138" y="48" width="22" height="28" rx="5" fill="#f3d9ae"/><path d="M12 45 A33 33 0 0 1 34 14 L34 76 A33 33 0 0 1 12 45Z" fill="#f3d9ae"/><path d="M188 45 A33 33 0 0 0 166 14 L166 76 A33 33 0 0 0 188 45Z" fill="#f3d9ae"/><ellipse cx="26" cy="45" rx="8" ry="6" fill="#4a3526"/><ellipse cx="174" cy="45" rx="8" ry="6" fill="#4a3526"/><circle cx="44" cy="22" r="3.4" fill="#9aa5b1"/><circle cx="53" cy="22" r="3.4" fill="#9aa5b1"/><circle cx="44" cy="30" r="3.4" fill="#9aa5b1"/><circle cx="69" cy="22" r="3.4" fill="#9aa5b1"/><circle cx="78" cy="22" r="3.4" fill="#9aa5b1"/><circle cx="69" cy="30" r="3.4" fill="#9aa5b1"/><circle cx="94" cy="22" r="3.4" fill="#9aa5b1"/><circle cx="103" cy="22" r="3.4" fill="#9aa5b1"/><circle cx="94" cy="30" r="3.4" fill="#9aa5b1"/><circle cx="119" cy="22" r="3.4" fill="#9aa5b1"/><circle cx="128" cy="22" r="3.4" fill="#9aa5b1"/><circle cx="119" cy="30" r="3.4" fill="#9aa5b1"/><circle cx="144" cy="22" r="3.4" fill="#9aa5b1"/><circle cx="153" cy="22" r="3.4" fill="#9aa5b1"/><circle cx="144" cy="30" r="3.4" fill="#9aa5b1"/><circle cx="44" cy="56" r="3.4" fill="#9aa5b1"/><circle cx="53" cy="56" r="3.4" fill="#9aa5b1"/><circle cx="44" cy="64" r="3.4" fill="#9aa5b1"/><circle cx="69" cy="56" r="3.4" fill="#9aa5b1"/><circle cx="78" cy="56" r="3.4" fill="#9aa5b1"/><circle cx="69" cy="64" r="3.4" fill="#9aa5b1"/><circle cx="94" cy="56" r="3.4" fill="#9aa5b1"/><circle cx="103" cy="56" r="3.4" fill="#9aa5b1"/><circle cx="94" cy="64" r="3.4" fill="#9aa5b1"/><circle cx="119" cy="56" r="3.4" fill="#9aa5b1"/><circle cx="128" cy="56" r="3.4" fill="#9aa5b1"/><circle cx="119" cy="64" r="3.4" fill="#9aa5b1"/><circle cx="144" cy="56" r="3.4" fill="#9aa5b1"/><circle cx="153" cy="56" r="3.4" fill="#9aa5b1"/><circle cx="144" cy="64" r="3.4" fill="#9aa5b1"/></svg></span><b>Ô Ăn Quan</b><span>Trò dân gian 2 người. Chơi online, chơi với máy hoặc chung một máy.</span></a>
+  </div>
+</section>
+
+<section id="home" class="screen" hidden>
+  <button id="backMenu" class="btn ghost small">← Menu</button>
   <div class="hero">
     <div id="heroChars" class="herochars"></div>
     <h1>Tỷ Phú Ba Miền</h1>

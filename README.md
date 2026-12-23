@@ -23,3 +23,6 @@ Lỡ thoát hay tắt máy: mở lại game, bấm **Quay lại phòng XXXX**. N
 2. **Add file → Upload files**, kéo toàn bộ file trong thư mục này vào, Commit.
 3. **Settings → Pages → Source: Deploy from a branch → main / (root) → Save**.
 4. Khoảng 1 phút sau link sẽ là `https://<tên-github>.github.io/ky-lan-ai/`.
+
+## Ô Ăn Quan (oanquan.html)
+Trang đầu có menu chọn trò. Ô Ăn Quan cho 2 người: chơi với máy (dễ/khó), 2 người chung 1 điện thoại, hoặc online (tạo phòng, gửi link mời). Luật nằm trong `oaq.js`, giao diện trong `oanquan.html`.

@@ -81,7 +81,7 @@
   const online = (id) => id === me || String(id).startsWith('bot-') || Date.now() - (seen[id] || 0) < 13000;
 
   // ---------- Màn hình ----------
-  function show(id) { for (const s of ['home', 'lobby', 'game']) $(s).hidden = s !== id; }
+  function show(id) { for (const s of ['menu', 'home', 'lobby', 'game']) $(s).hidden = s !== id; }
   function toast(t, kind) {
     const el = $('toast'); el.textContent = t; el.className = 'toast ' + (kind || ''); el.hidden = false;
     clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2800);
@@ -200,6 +200,9 @@
   const flagSVG = (color) => '<svg class="flag" viewBox="0 0 12 18"><rect x="1" y="1" width="1.5" height="17" fill="#14213d"/><path d="M2.5 1 L11 4 L2.5 7 Z" fill="' + color + '" stroke="#14213d" stroke-width=".6"/></svg>';
   const ICON = { start: 'Xuất phát', jail: 'Kẹt xe', park: 'Lễ hội', air: 'Sân bay', chance: 'Cơ hội', risk: 'Bất ngờ', tax: 'Thuế' };
   $('heroChars').innerHTML = [0, 1, 2, 3].map((c) => charSVG(c, KL.COLORS[c])).join('');
+  $('gcChars').innerHTML = [0, 1, 2, 3].map((c) => charSVG(c, KL.COLORS[c])).join('');
+  $('goTyphu').addEventListener('click', () => show('home'));
+  $('backMenu').addEventListener('click', () => show('menu'));
 
   const PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
   const FACE = { 1: 'translateZ(20px)', 2: 'rotateY(90deg) translateZ(20px)', 3: 'rotateX(90deg) translateZ(20px)', 4: 'rotateX(-90deg) translateZ(20px)', 5: 'rotateY(-90deg) translateZ(20px)', 6: 'rotateY(180deg) translateZ(20px)' };
@@ -641,7 +644,7 @@
   }
 
   // ---------- Khởi động ----------
-  setupHome(); show('home'); netBadge();
+  setupHome(); show(qs.get('p') || store.get('kl_room') ? 'home' : 'menu'); netBadge();
   connect();
   const invite = (qs.get('p') || '').toUpperCase();
   if (invite) {
